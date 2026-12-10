@@ -1,0 +1,43 @@
+{
+  "name": "opennotary-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for OpenNotary \u2014 prove a hash existed at a point in time (RFC 3161 + append-only hash chain, paid via x402/MPP)",
+  "type": "module",
+  "bin": {
+    "opennotary-mcp": "index.js"
+  },
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "x402",
+    "notary",
+    "timestamp",
+    "rfc3161",
+    "proof-of-existence",
+    "agent"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "mppx": "^0.22.10",
+    "viem": "^2.58.11"
+  },
+  "homepage": "https://radxa-intranet.tail0b8c25.ts.net/for-agents.md",
+  "author": "OpenNotary",
+  "scripts": {
+    "test:stdio": "node test/stdio.mjs",
+    "test:pay": "node test/pay.mjs"
+  }
+}
