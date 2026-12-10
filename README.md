@@ -67,4 +67,7 @@ Two things worth knowing, both measured:
 - Under load the price rises *before* a queue forms; the challenge carries
   `extra.congestionMultiplier`, so the price is always visible before signing.
 
-MIT licensed. The HTTP API is a separate service; this package is only the client.
+MIT licensed — see [LICENSE](LICENSE). The HTTP API, the receipts and the OpenNotary
+name are separate; this package is only the client.
+
+Source: https://github.com/Tornedahl/opennotary-mcp
