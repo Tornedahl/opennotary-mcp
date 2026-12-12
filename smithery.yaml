@@ -1,0 +1,25 @@
+# Smithery configuration — https://smithery.ai/docs/config
+# Wraps the published npm package so Smithery can run the server for a caller.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      notaryUrl:
+        type: string
+        description: Base URL of the OpenNotary HTTP API.
+        default: https://radxa-intranet.tail0b8c25.ts.net
+      payerPrivateKey:
+        type: string
+        description: >-
+          Optional. Hex private key used to sign x402 (EIP-3009) payments automatically.
+          Leave empty to use only the free tools (verify, receipts, ledger, stats).
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "opennotary-mcp"],
+      env: {
+        NOTARY_URL: config.notaryUrl || "https://radxa-intranet.tail0b8c25.ts.net",
+        ...(config.payerPrivateKey ? { PAYER_PRIVATE_KEY: config.payerPrivateKey } : {})
+      }
+    })
