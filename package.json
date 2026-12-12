@@ -1,6 +1,6 @@
 {
   "name": "opennotary-mcp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "MCP server for OpenNotary \u2014 prove a hash existed at a point in time (RFC 3161 + append-only hash chain, paid via x402/MPP)",
   "type": "module",
   "bin": {

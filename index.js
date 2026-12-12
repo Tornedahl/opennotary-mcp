@@ -50,7 +50,7 @@ function asResult(r) {
   return { content: [{ type: "text", text: r.text }], isError: r.status >= 400 };
 }
 
-const server = new McpServer({ name: "notary", version: "1.1.0" });
+const server = new McpServer({ name: "notary", version: "1.1.1" });
 
 server.registerTool(
   "notarize",
