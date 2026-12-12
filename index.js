@@ -50,7 +50,7 @@ function asResult(r) {
   return { content: [{ type: "text", text: r.text }], isError: r.status >= 400 };
 }
 
-const server = new McpServer({ name: "notary", version: "1.1.1" });
+const server = new McpServer({ name: "OpenNotary", version: "1.2.1" });
 
 server.registerTool(
   "notarize",
@@ -66,6 +66,37 @@ server.registerTool(
     },
   },
   async (args) => asResult(await call("/notarize", { method: "POST", body: args })),
+);
+
+server.registerTool(
+  "heartbeat",
+  {
+    title: "Liveness proof (paid, $0.005)",
+    description:
+      "Same RFC 3161 receipt as notarize, named for the question 'was this agent alive and " +
+      "unchanged at time T?'. Send the digest of your running state. Half the price of a " +
+      "one-off stamp because heartbeats are frequent.",
+    inputSchema: {
+      sha256: z.string().length(64).optional().describe("64 hex chars; omit if sending text"),
+      text: z.string().optional().describe("Raw heartbeat payload, hashed server-side"),
+    },
+  },
+  async (args) => asResult(await call("/heartbeat", { method: "POST", body: args })),
+);
+
+server.registerTool(
+  "delivery",
+  {
+    title: "Delivery proof (paid, $0.01)",
+    description:
+      "Same RFC 3161 receipt as notarize, named for delivery disputes. Fold recipient and send " +
+      "time into your digest; the receipt then proves the delivered bytes existed at that moment.",
+    inputSchema: {
+      sha256: z.string().length(64).optional().describe("64 hex chars of sha256(payload || recipient || sent_at)"),
+      text: z.string().optional().describe("Raw payload text, hashed server-side"),
+    },
+  },
+  async (args) => asResult(await call("/delivery", { method: "POST", body: args })),
 );
 
 server.registerTool(
