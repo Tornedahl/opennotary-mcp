@@ -50,7 +50,7 @@ function asResult(r) {
   return { content: [{ type: "text", text: r.text }], isError: r.status >= 400 };
 }
 
-const server = new McpServer({ name: "notary", version: "1.0.0" });
+const server = new McpServer({ name: "notary", version: "1.1.0" });
 
 server.registerTool(
   "notarize",
@@ -118,6 +118,21 @@ server.registerTool(
     inputSchema: { sha256: z.string().length(64) },
   },
   async ({ sha256 }) => asResult(await call(`/receipts/${encodeURIComponent(sha256)}`)),
+);
+
+server.registerTool(
+  "anchors",
+  {
+    title: "Externally published chain anchors (free)",
+    description:
+      "Hourly snapshots of the notary's chain head, each stamped to Bitcoin via OpenTimestamps. " +
+      "The chain is unsigned, so an operator could rewrite it consistently; an anchor you keep " +
+      "cannot be retracted. Save the .txt and its .ots, then verify offline with the ots tool.",
+    inputSchema: {
+      file: z.string().optional().describe("Fetch one anchor document (.txt or .txt.ots); omit for the list"),
+    },
+  },
+  async ({ file }) => asResult(await call(file ? `/anchors/${encodeURIComponent(file)}` : "/anchors")),
 );
 
 server.registerTool(

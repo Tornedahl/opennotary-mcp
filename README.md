@@ -5,8 +5,14 @@ Receipts carry an RFC 3161 timestamp token from an independent authority plus th
 receipt's position in an append-only hash chain. Verification needs nothing from
 the service — the token checks offline against the TSA's own CA.
 
-Paid calls use **x402 v2 (USDC on Base)** or **MPP**. Verification, receipt lookup,
-print documents and the ledger export are free.
+Paid calls use **x402 v2 (USDC on Base)** or **MPP**. Verification, receipt lookup, print documents, the ledger export and the chain anchors are free.
+
+**Trust model:** the service holds no signing key. Each receipt carries an RFC 3161
+token signed by an independent time authority (DigiCert), verifiable offline against
+that authority's own CA. The hash chain adds ordering, and it is *unsigned* — an
+operator could rewrite it consistently — so the chain head is published hourly at
+`/anchors` and stamped with OpenTimestamps. An anchor you keep cannot be retracted,
+and if the chain ever disagrees with it, the anchor wins.
 
 ## Install
 
@@ -48,6 +54,7 @@ the user can decide how to pay.
 | `receipt_document` | free | URL of a print-ready document (save as PDF) |
 | `ledger` | free | CSV/JSON rows for one address: date, serial, tx, hash |
 | `stats` | free | request counts and sales — check before trusting a listing |
+| `anchors` | free | hourly chain-head snapshots, stamped to Bitcoin via OpenTimestamps |
 
 Bulk pricing (up to 250 hashes in one payment) is available on the HTTP API:
 `POST /notarize/bulk`, $0.24.
