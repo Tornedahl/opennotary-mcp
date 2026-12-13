@@ -1,10 +1,38 @@
 #!/bin/sh
-# Snabb grind vid commit: hemligheter i det som STAGAS (historiken täcks av pre-push).
-set -e
-ROOT=$(git rev-parse --show-toplevel); cd "$ROOT"
-git diff --cached --name-only -z | while IFS= read -r -d '' f; do
-  git show ":$f" 2>/dev/null | grep -nEi '(PRIVATE_KEY|SECRET|API_KEY|MNEMONIC|TOKEN)[A-Z_]*\s*[:=]\s*["'"'"']?(0x)?[0-9a-fA-F]{40,}' \
-    | grep -vEi 'ac0974bec39a17e36|0{8,}[0-9a-f]{0,56}' \
-    && { echo "STOPP: $f ser ut att innehålla en hemlighet" >&2; exit 1; }
+# Snabb grind vid commit: hemligheter i det som STAGAS.
+# Historiken täcks av pre-push (ops/prepublish.sh).
+# FAIL-CLOSED: kan grinden inte köra, nekas commit.
+set -u
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$ROOT" || exit 1
+
+PATTERN='(PRIVATE_KEY|SECRET|API_KEY|MNEMONIC|SEED|PASSWORD|TOKEN)[A-Z_]*[[:space:]]*[:=][[:space:]]*["'"'"']?(0x)?[0-9a-fA-F]{40,}'
+ALLOW='ac0974bec39a17e36|00000000|EXAMPLE|PLACEHOLDER|REDACTED'
+
+status=0
+list=$(git diff --cached --name-only --diff-filter=AM) || { echo "STOPP: kunde inte läsa index" >&2; exit 1; }
+
+oldIFS=$IFS
+IFS='
+'
+for f in $list; do
+  IFS=$oldIFS
+  case "$f" in
+    *.example|*.md|*LICENSE*|*NOTICE*) IFS='
+'; continue;;
+    *.env|*/secrets.env|secrets.env|*/.env)
+      echo "STOPP: $f är spårad och namnet säger hemlighet. Döp om till *.example." >&2
+      status=1; IFS='
+'; continue;;
+  esac
+  hits=$(git show ":$f" 2>/dev/null | grep -Ei "$PATTERN" | grep -vEi "$ALLOW" || true)
+  if [ -n "$hits" ]; then
+    echo "STOPP: $f ser ut att innehålla en hemlighet:" >&2
+    echo "$hits" | head -2 | cut -c1-90 >&2
+    status=1
+  fi
+  IFS='
+'
 done
-exit 0
+IFS=$oldIFS
+exit $status
