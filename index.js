@@ -50,7 +50,7 @@ function asResult(r) {
   return { content: [{ type: "text", text: r.text }], isError: r.status >= 400 };
 }
 
-const server = new McpServer({ name: "OpenNotary", version: "1.2.1" });
+const server = new McpServer({ name: "OpenNotary", version: "1.3.3" });
 
 server.registerTool(
   "notarize",
@@ -66,6 +66,59 @@ server.registerTool(
     },
   },
   async (args) => asResult(await call("/notarize", { method: "POST", body: args })),
+);
+
+server.registerTool(
+  "corroborate",
+  {
+    title: "Multi-authority corroboration (paid, $0.02)",
+    description:
+      "The same digest is stamped in parallel by every RFC 3161 authority that answers " +
+      "(DigiCert, Sectigo, rfc3161.ai.moda). Each token is returned, so a verifier does not " +
+      "have to trust one authority — or us — about when it happened. One chain position, " +
+      "several witnesses.",
+    inputSchema: {
+      sha256: z.string().length(64).optional().describe("64 hex chars; omit if sending text"),
+      text: z.string().optional().describe("Raw text, hashed server-side"),
+    },
+  },
+  async (args) => asResult(await call("/corroborate", { method: "POST", body: args })),
+);
+
+server.registerTool(
+  "seal",
+  {
+    title: "Watermark an object (paid, $0.05)",
+    description:
+      "Returns a self-contained seal bundle (opennotary.seal/1) to attach to a digital object: " +
+      "the object digest, one RFC 3161 token per authority that answered, the chain position, " +
+      "the current published anchor and step-by-step offline verification. Nothing is concealed " +
+      "— a changed byte changes the digest and the seal fails visibly. Pass `nonce` for a " +
+      "blinded seal: we then stamp sha256(sha256(object) || nonce) and never learn the object's " +
+      "digest, which is the only safe option for sensitive material.",
+    inputSchema: {
+      sha256: z.string().length(64).optional().describe("64 hex chars; omit if sending text"),
+      text: z.string().optional().describe("Raw text, hashed server-side"),
+      nonce: z.string().optional().describe("Secret blinding nonce; reveal later to whoever you choose"),
+      attestation: z
+        .object({
+          signer: z.string().describe("Who attests, in their own words"),
+          public_key: z.string().describe("PEM SubjectPublicKeyInfo block"),
+          signature: z.string().describe("Base64 DER ECDSA signature over SHA-256 of the canonical message"),
+        })
+        .optional()
+        .describe(
+          "Counterparty attestation: 'I, <signer>, attest this commitment'. The canonical message is " +
+            "opennotary.attest/1\\ncommitment=<hex>\\nsigner=<signer>\\n — sign it and paste the signature. " +
+            "The bundle reports verified true/false; we never sign for the customer.",
+        ),
+      meta: z
+        .object({ name: z.string().optional(), bytes: z.number().optional() })
+        .optional()
+        .describe("Optional object metadata; never written to our chain records"),
+    },
+  },
+  async (args) => asResult(await call("/seal", { method: "POST", body: args })),
 );
 
 server.registerTool(
