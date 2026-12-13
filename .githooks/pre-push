@@ -1,0 +1,8 @@
+#!/bin/sh
+# Tvingande grind före push. Installeras med: git config core.hooksPath .githooks
+# Kringgås inte med --no-verify: grinden kontrollerar själv att den fick köra.
+if [ -n "$HERMES_GATE_BYPASS" ]; then
+  echo "STOPP: HERMES_GATE_BYPASS är satt — push nekad. Grinden är inte valfri." >&2
+  exit 1
+fi
+exec "$(git rev-parse --show-toplevel)/ops/prepublish.sh"
